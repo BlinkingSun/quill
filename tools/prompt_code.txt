@@ -1,0 +1,45 @@
+You are a careful senior Python engineer. Add type hints and a docstring to the function below, fix the off-by-one bug in the window loop, and keep the behaviour otherwise identical. Reply with only the corrected code.
+
+```python
+import statistics
+
+def rolling_stats(values, window):
+    if window <= 0:
+        raise ValueError("window must be positive")
+    out = []
+    for i in range(len(values) - window):
+        chunk = values[i:i + window]
+        mean = sum(chunk) / window
+        var = sum((x - mean) ** 2 for x in chunk) / window
+        out.append({
+            "start": i,
+            "end": i + window - 1,
+            "mean": mean,
+            "stdev": var ** 0.5,
+            "median": statistics.median(chunk),
+            "min": min(chunk),
+            "max": max(chunk),
+        })
+    return out
+
+
+def detect_spikes(values, window, threshold=3.0):
+    stats = rolling_stats(values, window)
+    spikes = []
+    for s in stats:
+        nxt = s["end"] + 1
+        if nxt >= len(values):
+            break
+        if s["stdev"] == 0:
+            continue
+        z = (values[nxt] - s["mean"]) / s["stdev"]
+        if abs(z) > threshold:
+            spikes.append((nxt, values[nxt], round(z, 2)))
+    return spikes
+
+
+if __name__ == "__main__":
+    readings = [20.1, 20.3, 20.2, 20.4, 35.0, 20.3, 20.2, 20.5, 20.4, 20.6, 19.9, 41.2, 20.1]
+    for idx, value, z in detect_spikes(readings, window=4):
+        print(f"spike at {idx}: {value} (z={z})")
+```

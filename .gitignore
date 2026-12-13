@@ -1,0 +1,7 @@
+target/
+*.gguf
+*.qsh
+*.dqsh
+*.bin
+__pycache__/
+.DS_Store
